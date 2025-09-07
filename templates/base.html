@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PerfilLine - Sistema de Controle{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts - Roboto -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== PALETA DE CORES ODIN ===== */
+    :root {
+      /* Cores principais */
+      --odin-primary: #2C3E50;
+      --odin-secondary: #34495E;
+      --odin-accent: #3498DB;
+      --odin-success: #27AE60;
+      --odin-warning: #F39C12;
+      --odin-danger: #E74C3C;
+      --odin-info: #17A2B8;
+
+      /* Cores neutras */
+      --odin-white: #FFFFFF;
+      --odin-light: #F8F9FA;
+      --odin-gray-100: #F8F9FA;
+      --odin-gray-200: #E9ECEF;
+      --odin-gray-300: #DEE2E6;
+      --odin-gray-400: #CED4DA;
+      --odin-gray-500: #ADB5BD;
+      --odin-gray-600: #6C757D;
+      --odin-gray-700: #495057;
+      --odin-gray-800: #343A40;
+      --odin-gray-900: #212529;
+
+      /* Cores de texto */
+      --odin-text-primary: #2C3E50;
+      --odin-text-secondary: #6C757D;
+      --odin-text-muted: #ADB5BD;
+      --odin-text-white: #FFFFFF;
+
+      /* Cores de fundo */
+      --odin-bg-primary: #2C3E50;
+      --odin-bg-secondary: #34495E;
+      --odin-bg-light: #F8F9FA;
+      --odin-bg-white: #FFFFFF;
+
+      /* Sombras */
+      --odin-shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+      --odin-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+      --odin-shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+
+      /* Bordas */
+      --odin-border-color: #DEE2E6;
+      --odin-border-radius: 0.375rem;
+      --odin-border-radius-lg: 0.5rem;
+
+      /* Transições */
+      --odin-transition: all 0.15s ease-in-out;
+    }
+
+    /* ===== TIPOGRAFIA ODIN ===== */
+    body {
+      font-family: 'Roboto', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--odin-text-primary);
+      background-color: var(--odin-bg-light);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-weight: 500;
+      color: var(--odin-text-primary);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+    }
+
+    h3 {
+      font-size: 1.75rem;
+    }
+
+    h4 {
+      font-size: 1.5rem;
+    }
+
+    h5 {
+      font-size: 1.25rem;
+    }
+
+    h6 {
+      font-size: 1rem;
+    }
+
+    /* ===== LAYOUT PRINCIPAL ODIN ===== */
+    .odin-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header fixo */
+    .odin-header {
+      background: var(--odin-bg-primary);
+      color: var(--odin-text-white);
+      padding: 0;
+      box-shadow: var(--odin-shadow);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1030;
+      height: 60px;
+    }
+
+    .odin-header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      padding: 0 1.5rem;
+    }
+
+    .odin-logo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .odin-logo img {
+      height: 40px;
+      width: auto;
+    }
+
+    .odin-logo-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--odin-text-white);
+      margin: 0;
+    }
+
+    .odin-logo-text span {
+      color: var(--odin-accent);
+    }
+
+    /* Menu superior horizontal */
+    .odin-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .odin-nav-item {
+      position: relative;
+    }
+
+    .odin-nav-link {
+      color: var(--odin-text-white);
+      text-decoration: none;
+      padding: 0.75rem 1rem;
+      border-radius: var(--odin-border-radius);
+      transition: var(--odin-transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+
+    .odin-nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--odin-text-white);
+    }
+
+    .odin-nav-link.active {
+      background: var(--odin-accent);
+      color: var(--odin-text-white);
+    }
+
+    /* Dropdown menu */
+    .odin-dropdown {
+      position: relative;
+    }
+
+    .odin-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--odin-bg-white);
+      border: 1px solid var(--odin-border-color);
+      border-radius: var(--odin-border-radius);
+      box-shadow: var(--odin-shadow-lg);
+      min-width: 200px;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: var(--odin-transition);
+    }
+
+    .odin-dropdown:hover .odin-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .odin-dropdown-item {
+      display: block;
+      padding: 0.75rem 1rem;
+      color: var(--odin-text-primary);
+      text-decoration: none;
+      transition: var(--odin-transition);
+      border-bottom: 1px solid var(--odin-gray-200);
+    }
+
+    .odin-dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .odin-dropdown-item:hover {
+      background: var(--odin-gray-100);
+      color: var(--odin-accent);
+    }
+
+    /* Conteúdo principal */
+    .odin-main {
+      flex: 1;
+      margin-top: 60px;
+      padding: 2rem;
+    }
+
+    /* Breadcrumb */
+    .odin-breadcrumb {
+      background: var(--odin-bg-white);
+      padding: 1rem 1.5rem;
+      border-radius: var(--odin-border-radius);
+      box-shadow: var(--odin-shadow-sm);
+      margin-bottom: 2rem;
+    }
+
+    .odin-breadcrumb-item {
+      display: inline-block;
+    }
+
+    .odin-breadcrumb-item:not(:last-child)::after {
+      content: '/';
+      margin: 0 0.5rem;
+      color: var(--odin-gray-500);
+    }
+
+    .odin-breadcrumb-link {
+      color: var(--odin-accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .odin-breadcrumb-link:hover {
+      color: var(--odin-secondary);
+    }
+
+    .odin-breadcrumb-active {
+      color: var(--odin-text-secondary);
+      font-weight: 500;
+    }
+
+    /* Título da página */
+    .odin-page-title {
+      background: var(--odin-bg-white);
+      padding: 1.5rem;
+      border-radius: var(--odin-border-radius);
+      box-shadow: var(--odin-shadow-sm);
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--odin-accent);
+    }
+
+    .odin-page-title h1 {
+      margin: 0;
+      color: var(--odin-text-primary);
+      font-weight: 600;
+    }
+
+    .odin-page-title p {
+      margin: 0.5rem 0 0 0;
+      color: var(--odin-text-secondary);
+    }
+
+    /* ===== COMPONENTES ODIN ===== */
+
+    /* Cards */
+    .odin-card {
+      background: var(--odin-bg-white);
+      border-radius: var(--odin-border-radius-lg);
+      box-shadow: var(--odin-shadow-sm);
+      border: 1px solid var(--odin-border-color);
+      overflow: hidden;
+      transition: var(--odin-transition);
+    }
+
+    .odin-card:hover {
+      box-shadow: var(--odin-shadow);
+      transform: translateY(-2px);
+    }
+
+    .odin-card-header {
+      background: var(--odin-gray-100);
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--odin-border-color);
+      font-weight: 600;
+      color: var(--odin-text-primary);
+    }
+
+    .odin-card-body {
+      padding: 1.5rem;
+    }
+
+    .odin-card-footer {
+      background: var(--odin-gray-100);
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--odin-border-color);
+    }
+
+    /* Botões */
+    .btn-odin-primary {
+      background: var(--odin-primary);
+      border-color: var(--odin-primary);
+      color: var(--odin-text-white);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--odin-border-radius);
+      transition: var(--odin-transition);
+    }
+
+    .btn-odin-primary:hover {
+      background: var(--odin-secondary);
+      border-color: var(--odin-secondary);
+      color: var(--odin-text-white);
+    }
+
+    .btn-odin-accent {
+      background: var(--odin-accent);
+      border-color: var(--odin-accent);
+      color: var(--odin-text-white);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--odin-border-radius);
+      transition: var(--odin-transition);
+    }
+
+    .btn-odin-accent:hover {
+      background: #2980B9;
+      border-color: #2980B9;
+      color: var(--odin-text-white);
+    }
+
+    .btn-odin-success {
+      background: var(--odin-success);
+      border-color: var(--odin-success);
+      color: var(--odin-text-white);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--odin-border-radius);
+      transition: var(--odin-transition);
+    }
+
+    .btn-odin-success:hover {
+      background: #229954;
+      border-color: #229954;
+      color: var(--odin-text-white);
+    }
+
+    .btn-odin-warning {
+      background: var(--odin-warning);
+      border-color: var(--odin-warning);
+      color: var(--odin-text-white);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--odin-border-radius);
+      transition: var(--odin-transition);
+    }
+
+    .btn-odin-warning:hover {
+      background: #E67E22;
+      border-color: #E67E22;
+      color: var(--odin-text-white);
+    }
+
+    .btn-odin-danger {
+      background: var(--odin-danger);
+      border-color: var(--odin-danger);
+      color: var(--odin-text-white);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: var(--odin-border-radius);
+      transition: var(--odin-transition);
+    }
+
+    .btn-odin-danger:hover {
+      background: #C0392B;
+      border-color: #C0392B;
+      color: var(--odin-text-white);
+    }
+
+    /* Tabelas */
+    .odin-table {
+      background: var(--odin-bg-white);
+      border-radius: var(--odin-border-radius);
+      overflow: hidden;
+      box-shadow: var(--odin-shadow-sm);
+    }
+
+    .odin-table th {
+      background: var(--odin-gray-100);
+      color: var(--odin-text-primary);
+      font-weight: 600;
+      border-bottom: 2px solid var(--odin-border-color);
+      padding: 1rem;
+    }
+
+    .odin-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--odin-border-color);
+      vertical-align: middle;
+    }
+
+    .odin-table tbody tr:hover {
+      background: var(--odin-gray-100);
+    }
+
+    /* Formulários */
+    .odin-form-control {
+      border: 1px solid var(--odin-border-color);
+      border-radius: var(--odin-border-radius);
+      padding: 0.75rem;
+      transition: var(--odin-transition);
+      background: var(--odin-bg-white);
+    }
+
+    .odin-form-control:focus {
+      border-color: var(--odin-accent);
+      box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+      outline: none;
+    }
+
+    .odin-form-label {
+      font-weight: 500;
+      color: var(--odin-text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Alertas */
+    .odin-alert {
+      padding: 1rem 1.5rem;
+      border-radius: var(--odin-border-radius);
+      border: 1px solid transparent;
+      margin-bottom: 1rem;
+    }
+
+    .odin-alert-success {
+      background: rgba(39, 174, 96, 0.1);
+      border-color: var(--odin-success);
+      color: #155724;
+    }
+
+    .odin-alert-danger {
+      background: rgba(231, 76, 60, 0.1);
+      border-color: var(--odin-danger);
+      color: #721c24;
+    }
+
+    .odin-alert-warning {
+      background: rgba(243, 156, 18, 0.1);
+      border-color: var(--odin-warning);
+      color: #856404;
+    }
+
+    .odin-alert-info {
+      background: rgba(23, 162, 184, 0.1);
+      border-color: var(--odin-info);
+      color: #0c5460;
+    }
+
+    /* Stats cards */
+    .odin-stats-card {
+      background: var(--odin-bg-white);
+      border-radius: var(--odin-border-radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--odin-shadow-sm);
+      border-left: 4px solid var(--odin-accent);
+      transition: var(--odin-transition);
+    }
+
+    .odin-stats-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--odin-shadow);
+    }
+
+    .odin-stats-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--odin-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .odin-stats-label {
+      color: var(--odin-text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.875rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .odin-header-content {
+        padding: 0 1rem;
+      }
+
+      .odin-logo-text {
+        display: none;
+      }
+
+      .odin-nav {
+        display: none;
+      }
+
+      .odin-main {
+        padding: 1rem;
+      }
+    }
+
+    /* Animações */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .odin-fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--odin-gray-200);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--odin-gray-500);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--odin-gray-600);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="odin-wrapper">
+    <!-- Header fixo -->
+    <header class="odin-header">
+      <div class="odin-header-content">
+        <!-- Logo -->
+        <div class="odin-logo">
+          <img src="{{ url_for('static', filename='Logo-Perfilline.png') }}" alt="PerfilLine">
+          <h1 class="odin-logo-text">PERFIL<span>LINE</span></h1>
+        </div>
+
+        <!-- Menu superior horizontal -->
+        <nav class="odin-nav">
+          <!-- Dashboard -->
+          <div class="odin-nav-item">
+            <a href="{{ url_for('index') }}"
+              class="odin-nav-link {{ 'active' if request.endpoint == 'index' else '' }}">
+              <i class="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+            </a>
+          </div>
+
+          <!-- Cadastros -->
+          <div class="odin-nav-item odin-dropdown">
+            <a href="#" class="odin-nav-link">
+              <i class="bi bi-database"></i>
+              <span>Cadastros</span>
+              <i class="bi bi-chevron-down"></i>
+            </a>
+            <div class="odin-dropdown-menu">
+              <a href="{{ url_for('cadastro_clientes') }}" class="odin-dropdown-item">
+                <i class="bi bi-people"></i> Clientes
+              </a>
+              <a href="{{ url_for('cadastro_projetos') }}" class="odin-dropdown-item">
+                <i class="bi bi-folder"></i> Projetos
+              </a>
+              <a href="{{ url_for('cadastro_servicos') }}" class="odin-dropdown-item">
+                <i class="bi bi-tools"></i> Tipos de Serviço
+              </a>
+              <a href="{{ url_for('cadastro_empresas') }}" class="odin-dropdown-item">
+                <i class="bi bi-building"></i> Empresas
+              </a>
+            </div>
+          </div>
+
+          <!-- Produtos -->
+          <div class="odin-nav-item odin-dropdown">
+            <a href="#" class="odin-nav-link">
+              <i class="bi bi-box"></i>
+              <span>Produtos</span>
+              <i class="bi bi-chevron-down"></i>
+            </a>
+            <div class="odin-dropdown-menu">
+              <a href="{{ url_for('cadastro_itens') }}" class="odin-dropdown-item">
+                <i class="bi bi-box"></i> Itens/Produtos
+              </a>
+              <a href="{{ url_for('materiais') }}" class="odin-dropdown-item">
+                <i class="bi bi-box-seam"></i> Materiais
+              </a>
+              <a href="{{ url_for('estrutura_geral') }}" class="odin-dropdown-item">
+                <i class="bi bi-diagram-3"></i> Estruturas
+              </a>
+              <a href="{{ url_for('importar_materiais') }}" class="odin-dropdown-item">
+                <i class="bi bi-upload"></i> Importar
+              </a>
+            </div>
+          </div>
+
+          <!-- Movimentações -->
+          <div class="odin-nav-item odin-dropdown">
+            <a href="#" class="odin-nav-link">
+              <i class="bi bi-arrow-left-right"></i>
+              <span>Movimentações</span>
+              <i class="bi bi-chevron-down"></i>
+            </a>
+            <div class="odin-dropdown-menu">
+              <a href="{{ url_for('envios') }}" class="odin-dropdown-item">
+                <i class="bi bi-send"></i> Envios
+              </a>
+              <a href="{{ url_for('retornos') }}" class="odin-dropdown-item">
+                <i class="bi bi-arrow-return-left"></i> Retornos
+              </a>
+              <a href="{{ url_for('entrada_nf') }}" class="odin-dropdown-item">
+                <i class="bi bi-receipt"></i> Entrada NF
+              </a>
+              <a href="{{ url_for('ajuste_material') }}" class="odin-dropdown-item">
+                <i class="bi bi-sliders"></i> Ajustes
+              </a>
+              <a href="{{ url_for('consulta_movimentacoes') }}" class="odin-dropdown-item">
+                <i class="bi bi-search"></i> Consultas
+              </a>
+            </div>
+          </div>
+
+          <!-- Relatórios -->
+          <div class="odin-nav-item odin-dropdown">
+            <a href="#" class="odin-nav-link">
+              <i class="bi bi-file-earmark-text"></i>
+              <span>Relatórios</span>
+              <i class="bi bi-chevron-down"></i>
+            </a>
+            <div class="odin-dropdown-menu">
+              <a href="{{ url_for('relatorios') }}" class="odin-dropdown-item">
+                <i class="bi bi-file-earmark-text"></i> Relatório Geral
+              </a>
+              <a href="{{ url_for('relatorio_materiais') }}" class="odin-dropdown-item">
+                <i class="bi bi-clipboard-data"></i> Relatório Materiais
+              </a>
+            </div>
+          </div>
+
+          <!-- Ferramentas -->
+          <div class="odin-nav-item odin-dropdown">
+            <a href="#" class="odin-nav-link">
+              <i class="bi bi-gear"></i>
+              <span>Ferramentas</span>
+              <i class="bi bi-chevron-down"></i>
+            </a>
+            <div class="odin-dropdown-menu">
+              <a href="{{ url_for('chatbot_ui') }}" class="odin-dropdown-item">
+                <i class="bi bi-robot"></i> Assistente Virtual
+              </a>
+              <a href="{{ url_for('escolher_projeto_necessidade') }}" class="odin-dropdown-item">
+                <i class="bi bi-list-check"></i> Necessidades
+              </a>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main class="odin-main">
+      <!-- Breadcrumb dinâmico -->
+      <nav class="odin-breadcrumb">
+        <div class="odin-breadcrumb-item">
+          <a href="{{ url_for('index') }}" class="odin-breadcrumb-link">
+            <i class="bi bi-house"></i> Início
+          </a>
+        </div>
+        {% block breadcrumb %}{% endblock %}
+      </nav>
+
+      <!-- Título da página -->
+      <div class="odin-page-title">
+        <h1>{% block page_title %}Sistema PerfilLine{% endblock %}</h1>
+        <p>{% block page_subtitle %}{% endblock %}</p>
+      </div>
+
+      <!-- Mensagens flash -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="odin-alert odin-alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
+        role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <!-- Conteúdo da página -->
+      <div class="odin-fade-in">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- JavaScript personalizado -->
+  <script>
+    // Breadcrumb dinâmico
+    function updateBreadcrumb() {
+      const currentPath = window.location.pathname;
+      const breadcrumbContainer = document.querySelector('.odin-breadcrumb');
+
+      // Mapeamento de rotas para títulos
+      const routeTitles = {
+        '/': 'Dashboard',
+        '/cadastro/clientes': 'Cadastro de Clientes',
+        '/cadastro/projetos': 'Cadastro de Projetos',
+        '/cadastro/servicos': 'Cadastro de Serviços',
+        '/cadastro/empresas': 'Cadastro de Empresas',
+        '/cadastro/itens': 'Cadastro de Itens',
+        '/materiais': 'Gestão de Materiais',
+        '/estruturas': 'Estruturas',
+        '/envios': 'Envios para Terceiros',
+        '/retornos': 'Retornos de Terceiros',
+        '/entrada_nf': 'Entrada por Nota Fiscal',
+        '/ajuste_material': 'Ajuste de Material',
+        '/consulta_movimentacoes': 'Consulta de Movimentações',
+        '/relatorios': 'Relatórios',
+        '/relatorio_materiais': 'Relatório de Materiais',
+        '/chatbot-ui': 'Assistente Virtual',
+        '/necessidades': 'Necessidades por Projeto'
+      };
+
+      const currentTitle = routeTitles[currentPath] || 'Página';
+
+      // Adicionar breadcrumb ativo se não for a página inicial
+      if (currentPath !== '/') {
+        const activeItem = document.createElement('div');
+        activeItem.className = 'odin-breadcrumb-item';
+        activeItem.innerHTML = `<span class="odin-breadcrumb-active">${currentTitle}</span>`;
+        breadcrumbContainer.appendChild(activeItem);
+      }
+    }
+
+    // Atualizar título da página dinamicamente
+    function updatePageTitle() {
+      const currentPath = window.location.pathname;
+      const pageTitleElement = document.querySelector('.odin-page-title h1');
+
+      const routeTitles = {
+        '/': 'Dashboard',
+        '/cadastro/clientes': 'Cadastro de Clientes',
+        '/cadastro/projetos': 'Cadastro de Projetos',
+        '/cadastro/servicos': 'Cadastro de Serviços',
+        '/cadastro/empresas': 'Cadastro de Empresas',
+        '/cadastro/itens': 'Cadastro de Itens',
+        '/materiais': 'Gestão de Materiais',
+        '/estruturas': 'Estruturas',
+        '/envios': 'Envios para Terceiros',
+        '/retornos': 'Retornos de Terceiros',
+        '/entrada_nf': 'Entrada por Nota Fiscal',
+        '/ajuste_material': 'Ajuste de Material',
+        '/consulta_movimentacoes': 'Consulta de Movimentações',
+        '/relatorios': 'Relatórios',
+        '/relatorio_materiais': 'Relatório de Materiais',
+        '/chatbot-ui': 'Assistente Virtual',
+        '/necessidades': 'Necessidades por Projeto'
+      };
+
+      const currentTitle = routeTitles[currentPath] || 'Sistema PerfilLine';
+      if (pageTitleElement) {
+        pageTitleElement.textContent = currentTitle;
+      }
+    }
+
+    // Marcar link ativo no menu
+    function setActiveNavLink() {
+      const currentPath = window.location.pathname;
+      const navLinks = document.querySelectorAll('.odin-nav-link');
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === currentPath) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function () {
+      updateBreadcrumb();
+      updatePageTitle();
+      setActiveNavLink();
+    });
+
+    // Atualizar quando a URL mudar (para navegação SPA)
+    window.addEventListener('popstate', function () {
+      updateBreadcrumb();
+      updatePageTitle();
+      setActiveNavLink();
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

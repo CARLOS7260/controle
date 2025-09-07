@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Componentes em Falta – Projeto: {{ projeto.nome }}</h4>
+{% for item in gargalos_itens %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <b>{{ item.produto.codigo }} – {{ item.produto.descricao }}</b> (Necessidade: {{ item.necessidade }})
+        </div>
+        <div class="card-body">
+            {% if item.gargalos %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Necessário</th>
+                            <th>Em estoque</th>
+                            <th>Faltam</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in item.gargalos %}
+                        <tr>
+                            <td>{{ g.componente.codigo }} – {{ g.componente.descricao }}</td>
+                            <td>{{ g.necessario }}</td>
+                            <td>{{ g.saldo }}</td>
+                            <td class="text-danger fw-bold">{{ g.faltante }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="alert alert-success">Não há faltas para esse produto, estoque suficiente!</div>
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}
+<a href="{{ url_for('status_projeto', projeto_id=projeto.id) }}" class="btn btn-secondary mt-2">Voltar</a>
+{% endblock %}

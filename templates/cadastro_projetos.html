@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Projeto -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center" style="gap:8px;">
+                <i class="bi bi-folder fs-5 me-1"></i>
+                <span class="fw-semibold">
+                    {% if projeto_editar %}Editar{% else %}Cadastrar Novo{% endif %} Projeto
+                </span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% if projeto_editar %}
+                        <input type="hidden" name="id" value="{{ projeto_editar.id }}">
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="codigo" class="form-label">Código</label>
+                        <input type="text" class="form-control" id="codigo" name="codigo"
+                               value="{% if projeto_editar %}{{ projeto_editar.codigo }}{% endif %}" required placeholder="Ex: 2024-PROJ">
+                    </div>
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" class="form-control" id="nome" name="nome"
+                               value="{% if projeto_editar %}{{ projeto_editar.nome }}{% endif %}" required placeholder="Nome do projeto">
+                    </div>
+                    <div class="mb-3">
+                        <label for="cliente_id" class="form-label">Cliente</label>
+                        <select class="form-select" id="cliente_id" name="cliente_id" required>
+                            <option value="">Selecione um cliente</option>
+                            {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}"
+                                    {% if projeto_editar and projeto_editar.cliente_id == cliente.id %}selected{% endif %}>
+                                    {{ cliente.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            {% if projeto_editar %}Atualizar{% else %}Salvar{% endif %}
+                        </button>
+                        {% if projeto_editar %}
+                            <a href="{{ url_for('cadastro_projetos') }}" class="btn btn-secondary">Cancelar</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Tabela de Projetos -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center" style="gap:8px;">
+                <i class="bi bi-folder2-open fs-5 me-1"></i>
+                <span class="fw-semibold">Projetos Cadastrados</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                                <th>Cliente</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for projeto in projetos %}
+                            <tr>
+                                <td>{{ projeto.codigo }}</td>
+                                <td>{{ projeto.nome }}</td>
+                                <td>{{ projeto.cliente.nome }}</td>
+                                <td class="text-center d-flex justify-content-center align-items-center gap-2">
+                                    <a href="{{ url_for('cadastro_projetos', id=projeto.id) }}" class="btn btn-sm btn-warning rounded-pill px-3">
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </a>
+                                    <form method="POST" action="{{ url_for('excluir_projeto', projeto_id=projeto.id) }}"
+                                          onsubmit="return confirm('Confirma a exclusão deste projeto?');"
+                                          style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3">
+                                            <i class="bi bi-trash"></i> Excluir
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Nenhum projeto cadastrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

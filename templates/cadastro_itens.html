@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Cadastro - Lado Esquerdo -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center"
+                style="background: #3C4799; color: #fff;">
+                <div class="d-flex align-items-center" style="gap:8px;">
+                    <i class="bi bi-box fs-5 me-1"></i>
+                    <span class="fw-semibold">{% if item_editar %}Editar{% else %}Cadastrar Novo{% endif %} Item</span>
+                </div>
+                <button type="submit" class="btn btn-success btn-sm" form="form-novo-item">
+                    <i class="bi bi-check-circle"></i> Salvar
+                </button>
+            </div>
+            <div class="card-body">
+                <form id="form-novo-item" method="POST" autocomplete="off" novalidate class="needs-validation">
+                    {% if item_editar %}
+                    <input type="hidden" name="id" value="{{ item_editar.id }}">
+                    {% endif %}
+
+                    <!-- Campos principais em 2 colunas -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="codigo" class="form-label fw-semibold">Código *</label>
+                                <input type="text" class="form-control" id="codigo" name="codigo"
+                                    value="{{ item_editar.codigo if item_editar else '' }}" required autofocus
+                                    placeholder="Ex: 00123">
+                                <div class="invalid-feedback">Por favor, informe o código do item.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="unidade" class="form-label fw-semibold">Unidade *</label>
+                                <input type="text" class="form-control" id="unidade" name="unidade"
+                                    value="{{ item_editar.unidade if item_editar else '' }}" required
+                                    placeholder="Ex: kg, peça, m">
+                                <div class="invalid-feedback">Por favor, informe a unidade do item.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label fw-semibold">Descrição *</label>
+                        <input type="text" class="form-control" id="descricao" name="descricao"
+                            value="{{ item_editar.descricao if item_editar else '' }}" required
+                            placeholder="Descrição detalhada do item">
+                        <div class="invalid-feedback">Por favor, informe a descrição do item.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="peso" class="form-label fw-semibold">Peso (kg) *</label>
+                        <input type="text" class="form-control" id="peso" name="peso"
+                            value="{{ item_editar.peso if item_editar else '' }}" required pattern="^\d+([.,]\d+)?$"
+                            placeholder="Ex: 2.50 ou 2,50">
+                        <div class="invalid-feedback">Por favor, informe um peso válido (ex: 2.50 ou 2,50).</div>
+                    </div>
+
+                    <!-- Seção de materiais - Compacta -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-layers me-1"></i>Matérias-primas deste item
+                        </label>
+                        <div class="input-group mb-2">
+                            <input type="text" class="form-control" id="filtro-material"
+                                placeholder="Filtrar materiais...">
+                            <button class="btn btn-outline-secondary" type="button" id="btn-limpar-filtro"
+                                title="Limpar filtro">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                        <div class="card p-2 bg-light" style="max-height: 150px; overflow-y: auto;">
+                            <div id="materiais-lista">
+                                {% if materiais %}
+                                {% for material in materiais %}
+                                <div class="row align-items-center mb-1 material-item"
+                                    data-codigo="{{ material.codigo }}" data-descricao="{{ material.descricao }}">
+                                    <div class="col-8">
+                                        <div class="form-check">
+                                            <input class="form-check-input material-check" type="checkbox"
+                                                name="materiais_ids" value="{{ material.id }}"
+                                                id="material_{{ material.id }}" {% if material.id in materiais_item_ids
+                                                %}checked{% endif %}>
+                                            <label class="form-check-label small" for="material_{{ material.id }}">
+                                                <strong>{{ material.codigo }}</strong> - {{ material.descricao }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" class="form-control qtd-material"
+                                                name="quantidade_{{ material.id }}"
+                                                value="{{ materiais_qtds.get(material.id, '') }}" {% if material.id not
+                                                in materiais_item_ids %}disabled{% endif %} inputmode="decimal"
+                                                pattern="^\d+([.,]\d+)?$" placeholder="Qtd">
+                                            <span class="input-group-text small">{{ material.unidade }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                {% else %}
+                                <div class="text-muted small">Nenhuma matéria-prima cadastrada.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <small class="form-text text-muted">
+                            Marque os materiais usados e informe a quantidade para produção de <b>um item</b>.
+                        </small>
+                    </div>
+
+                    <!-- Seção de Componentes - Compacta -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-diagram-3 me-1"></i>Componentes (outros itens que formam este item)
+                        </label>
+                        <div class="card p-2 bg-light" style="max-height: 150px; overflow-y: auto;">
+                            {% for outro_item in itens_disponiveis if not item_editar or outro_item.id != item_editar.id
+                            %}
+                            <div class="row align-items-center mb-1 componente-item"
+                                data-codigo="{{ outro_item.codigo }}" data-descricao="{{ outro_item.descricao }}">
+                                <div class="col-8">
+                                    <div class="form-check">
+                                        <input class="form-check-input componente-check" type="checkbox"
+                                            name="componentes_ids" value="{{ outro_item.id }}"
+                                            id="componente_{{ outro_item.id }}" {% if outro_item.id in
+                                            componentes_item_ids %}checked{% endif %}>
+                                        <label class="form-check-label small" for="componente_{{ outro_item.id }}">
+                                            <strong>{{ outro_item.codigo }}</strong> - {{ outro_item.descricao }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control qtd-componente"
+                                            name="quantidade_componente_{{ outro_item.id }}"
+                                            value="{{ componentes_qtds.get(outro_item.id, '') }}" {% if outro_item.id
+                                            not in componentes_item_ids %}disabled{% endif %} inputmode="decimal"
+                                            pattern="^\d+([.,]\d+)?$" placeholder="Qtd">
+                                        <span class="input-group-text small">un</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <small class="form-text text-muted">
+                            Marque outros itens que compõem este item e informe a quantidade usada.
+                        </small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        {% if item_editar %}
+                        <a href="{{ url_for('cadastro_itens') }}" class="btn btn-secondary">Cancelar</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de itens cadastrados - Lado Direito -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center justify-content-between" style="background: #f8f9fa;">
+                <div class="d-flex align-items-center" style="gap:8px;">
+                    <i class="bi bi-list-ul fs-5 me-1"></i>
+                    <span class="fw-semibold">Itens Cadastrados</span>
+                    <span class="badge bg-primary">{{ itens.total }}</span>
+                </div>
+                <div class="input-group input-group-sm" style="max-width: 200px;">
+                    <input type="text" class="form-control" id="busca-itens" placeholder="Buscar item...">
+                    <button class="btn btn-outline-secondary" type="button" id="limpar-busca">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-sm table-hover table-striped mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th class="small">Código</th>
+                                <th class="small">Descrição</th>
+                                <th class="small text-center">Un.</th>
+                                <th class="small text-center">Peso</th>
+                                <th class="small text-center" style="width: 50px;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens.items %}
+                            <tr class="item-row" data-codigo="{{ item.codigo|lower }}"
+                                data-descricao="{{ item.descricao|lower }}">
+                                <td class="small fw-semibold">{{ item.codigo }}</td>
+                                <td class="small">{{ item.descricao }}</td>
+                                <td class="small text-center">{{ item.unidade }}</td>
+                                <td class="small text-center">{{ item.peso }} kg</td>
+                                <td class="text-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm rounded-circle shadow-sm border-0"
+                                            type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ações">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a href="{{ url_for('cadastro_itens', id=item.id) }}"
+                                                    class="dropdown-item small">
+                                                    <i class="bi bi-pencil me-2"></i> Editar
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ url_for('historico_item', item_id=item.id) }}"
+                                                    class="dropdown-item small">
+                                                    <i class="bi bi-clock-history me-2"></i> Histórico
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item small" data-bs-toggle="modal"
+                                                    data-bs-target="#materiaisModal{{ item.id }}">
+                                                    <i class="bi bi-layers me-2"></i> Matérias-Primas
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item small" data-bs-toggle="modal"
+                                                    data-bs-target="#estruturaModal{{ item.id }}">
+                                                    <i class="bi bi-diagram-3 me-2"></i> Estrutura
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item small text-danger"
+                                                    data-bs-toggle="modal" data-bs-target="#excluirModal{{ item.id }}">
+                                                    <i class="bi bi-trash me-2"></i> Excluir
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Modal Excluir -->
+                                    <div class="modal fade" id="excluirModal{{ item.id }}" tabindex="-1"
+                                        aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h6 class="modal-title">Confirmar Exclusão</h6>
+                                                    <button type="button" class="btn-close btn-close-white"
+                                                        data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p class="mb-0">Tem certeza que deseja excluir o item <strong>{{
+                                                            item.codigo }}</strong> - <strong>{{ item.descricao
+                                                            }}</strong>?</p>
+                                                    <small class="text-muted">Esta ação não pode ser desfeita.</small>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <form method="POST"
+                                                        action="{{ url_for('excluir_item', id=item.id) }}">
+                                                        <button type="button" class="btn btn-secondary btn-sm"
+                                                            data-bs-dismiss="modal">Cancelar</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm">
+                                                            <i class="bi bi-trash"></i> Excluir
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Modal Matérias-Primas -->
+                                    <div class="modal fade" id="materiaisModal{{ item.id }}" tabindex="-1"
+                                        aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h6 class="modal-title">Matérias-Primas de {{ item.codigo }}</h6>
+                                                    <button type="button" class="btn-close"
+                                                        data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    {% if item.materiais_associados %}
+                                                    <ul class="list-group list-group-flush">
+                                                        {% for im in item.materiais_associados %}
+                                                        <li
+                                                            class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span class="small">{{ im.material.codigo }} - {{
+                                                                im.material.descricao }}</span>
+                                                            <span class="badge bg-primary rounded-pill">{{ im.quantidade
+                                                                }} {{ im.material.unidade }}</span>
+                                                        </li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                    {% else %}
+                                                    <p class="text-muted small mb-0">Nenhuma matéria-prima vinculada.
+                                                    </p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Modal Estrutura -->
+                                    <div class="modal fade" id="estruturaModal{{ item.id }}" tabindex="-1"
+                                        aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header"
+                                                    style="background: var(--perfilline-orange); color: #fff;">
+                                                    <h6 class="modal-title">Estrutura de {{ item.codigo }}</h6>
+                                                    <button type="button" class="btn-close"
+                                                        data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    {% if item.componentes_associados %}
+                                                    <ul class="list-group list-group-flush">
+                                                        {% for comp in item.componentes_associados %}
+                                                        <li
+                                                            class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span class="small">{{ comp.componente.codigo }} - {{
+                                                                comp.componente.descricao }}</span>
+                                                            <span class="badge bg-warning rounded-pill">{{
+                                                                comp.quantidade }} un</span>
+                                                        </li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                    {% else %}
+                                                    <p class="text-muted small mb-0">Nenhum componente vinculado.</p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted small">Nenhum item cadastrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginação compacta -->
+                {% if itens.pages > 1 %}
+                <div class="card-footer py-2">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            {% if itens.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('cadastro_itens', page=itens.prev_num) }}">‹</a>
+                            </li>
+                            {% endif %}
+                            {% for page_num in itens.iter_pages(left_edge=1, right_edge=1, left_current=1,
+                            right_current=1) %}
+                            {% if page_num %}
+                            <li class="page-item {% if page_num == itens.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('cadastro_itens', page=page_num) }}">{{ page_num
+                                    }}</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+                            {% if itens.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('cadastro_itens', page=itens.next_num) }}">›</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #f8f9fa;
+    }
+
+    .is-invalid {
+        border-color: #dc3545 !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+
+    .is-invalid:focus {
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+    }
+
+    .btn-light.rounded-circle {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .table-sm td,
+    .table-sm th {
+        padding: 0.5rem 0.25rem;
+    }
+
+    .form-check-label.small {
+        font-size: 0.875rem;
+        line-height: 1.2;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Busca na lista de itens
+        const buscaItens = document.getElementById('busca-itens');
+        const limparBusca = document.getElementById('limpar-busca');
+        const itemRows = document.querySelectorAll('.item-row');
+
+        if (buscaItens && limparBusca) {
+            buscaItens.addEventListener('input', function () {
+                const termo = this.value.toLowerCase();
+                itemRows.forEach(row => {
+                    const codigo = row.dataset.codigo;
+                    const descricao = row.dataset.descricao;
+                    row.style.display = (codigo.includes(termo) || descricao.includes(termo)) ? '' : 'none';
+                });
+            });
+
+            limparBusca.addEventListener('click', function () {
+                buscaItens.value = '';
+                itemRows.forEach(row => row.style.display = '');
+            });
+        }
+
+        // Filtro de materiais
+        const filtroMaterial = document.getElementById('filtro-material');
+        const btnLimparFiltro = document.getElementById('btn-limpar-filtro');
+        const materiaisItems = document.querySelectorAll('.material-item');
+
+        if (filtroMaterial && btnLimparFiltro) {
+            filtroMaterial.addEventListener('input', function () {
+                const termo = this.value.toLowerCase();
+                materiaisItems.forEach(item => {
+                    const codigo = item.dataset.codigo.toLowerCase();
+                    const descricao = item.dataset.descricao.toLowerCase();
+                    item.style.display = (codigo.includes(termo) || descricao.includes(termo)) ? 'flex' : 'none';
+                });
+            });
+
+            btnLimparFiltro.addEventListener('click', function () {
+                filtroMaterial.value = '';
+                materiaisItems.forEach(item => item.style.display = 'flex');
+            });
+        }
+
+        // Habilita/desabilita campos de quantidade
+        function setupQuantityInputs(checkboxClass, inputClass) {
+            document.querySelectorAll(checkboxClass).forEach(checkbox => {
+                const qtdInput = checkbox.closest('.row').querySelector(inputClass);
+                qtdInput.disabled = !checkbox.checked;
+
+                checkbox.addEventListener('change', function () {
+                    qtdInput.disabled = !this.checked;
+                    if (!this.checked) qtdInput.value = '';
+                });
+            });
+        }
+
+        setupQuantityInputs('.material-check', '.qtd-material');
+        setupQuantityInputs('.componente-check', '.qtd-componente');
+
+        // Formatação automática dos campos numéricos
+        document.querySelectorAll('input[type="text"][pattern="^\\d+([.,]\\d+)?$"]').forEach(input => {
+            input.addEventListener('input', function () {
+                let valor = this.value.replace(/[^0-9,.]/g, '');
+                valor = valor.replace(',', '.');
+                const parts = valor.split('.');
+                if (parts.length > 2) {
+                    valor = parts[0] + '.' + parts.slice(1).join('');
+                }
+                this.value = valor;
+            });
+        });
+
+        // Validação do formulário
+        const form = document.getElementById('form-novo-item');
+        form.addEventListener('submit', function (event) {
+            let isValid = true;
+
+            // Valida todos os campos obrigatórios
+            const requiredInputs = form.querySelectorAll('[required]');
+            requiredInputs.forEach(input => {
+                if (!input.value.trim()) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            });
+
+            // Valida campos numéricos
+            const numberInputs = form.querySelectorAll('input[pattern="^\\d+([.,]\\d+)?$"]:not([disabled])');
+            numberInputs.forEach(input => {
+                const value = input.value.trim();
+                const num = parseFloat(value.replace(',', '.'));
+
+                if (!value || isNaN(num) || num <= 0) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                    input.value = value.replace(',', '.');
+                }
+            });
+
+            if (!isValid) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        });
+    });
+</script>
+{% endblock %}

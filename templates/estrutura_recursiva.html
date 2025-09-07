@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-3"><i class="bi bi-diagram-3"></i> Estrutura Recursiva</h2>
+
+{% from "estrutura_recursiva_macro.html" import render_estrutura %}
+
+<div class="accordion" id="estruturaAccordion">
+    {{ render_estrutura(
+        estrutura.componentes, 
+        estrutura.materiais, 
+        estrutura.peso_total_estrutura, 
+        'estruturaAccordion'
+    ) | safe }}
+</div>
+
+<a href="{{ url_for('estrutura_geral') }}" class="btn btn-secondary mt-3">
+    <i class="bi bi-arrow-left"></i> Voltar
+</a>
+
+{% endblock %}
+

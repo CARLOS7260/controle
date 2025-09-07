@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <i class="bi bi-arrow-left-right"></i> Movimentação Manual de Itens
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="codigo_item" class="form-label">Código do Item</label>
+                        <input type="text" class="form-control" id="codigo_item" name="codigo_item" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="tipo_movimentacao" class="form-label">Tipo de Movimentação</label>
+                        <select class="form-control" id="tipo_movimentacao" name="tipo_movimentacao" required>
+                            <option value="entrada">Entrada</option>
+                            <option value="saida">Saída</option>
+                            <option value="ajuste">Ajuste</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="quantidade" class="form-label">Quantidade</label>
+                        <input type="number" class="form-control" id="quantidade" name="quantidade" step="any" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="observacao" class="form-label">Observação</label>
+                    <input type="text" class="form-control" id="observacao" name="observacao" maxlength="100">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Registrar Movimentação
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Cadastro/Edição -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center" style="gap:8px;">
+                <i class="bi bi-tools fs-5 me-1"></i>
+                <span class="fw-semibold">{% if servico_editar %}Editar{% else %}Cadastrar{% endif %} Tipo de Serviço</span>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% if servico_editar %}{{ url_for('editar_servico', id=servico_editar.id) }}{% else %}{{ url_for('cadastro_servicos') }}{% endif %}">
+                    {% if servico_editar %}
+                        <input type="hidden" name="id" value="{{ servico_editar.id }}">
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome do Serviço</label>
+                        <input type="text" class="form-control" id="nome" name="nome"
+                               value="{{ servico_editar.nome if servico_editar else '' }}" required
+                               placeholder="Ex: Zincagem, Usinagem, Corte a laser">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            {% if servico_editar %}Atualizar{% else %}Salvar{% endif %}
+                        </button>
+                        {% if servico_editar %}
+                            <a href="{{ url_for('cadastro_servicos') }}" class="btn btn-secondary">Cancelar</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Tabela de Tipos de Serviço -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center" style="gap:8px;">
+                <i class="bi bi-tools fs-5 me-1"></i>
+                <span class="fw-semibold">Tipos de Serviço Cadastrados</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for servico in servicos %}
+                            <tr>
+                                <td>{{ servico.id }}</td>
+                                <td>{{ servico.nome }}</td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('editar_servico', id=servico.id) }}" class="btn btn-sm btn-warning rounded-pill px-3">
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Nenhum tipo de serviço cadastrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

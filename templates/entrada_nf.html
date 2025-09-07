@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="main-flex">
+    <aside class="sidebar-mov">
+        <a href="{{ url_for('entrada_nf') }}" class="active">Entrada por Nota Fiscal</a>
+        <a href="{{ url_for('ajuste_material') }}">Movimentação Interna</a>
+        <a href="{{ url_for('envio_material') }}">Envio/Consumo</a>
+        <a href="{{ url_for('consulta_movimentacoes') }}">Consulta de Movimentações</a>
+    </aside>
+    <section class="content-mov">
+        <h2>Entrada de Materiais por Nota Fiscal</h2>
+        <form method="POST" action="{{ url_for('entrada_nf') }}">
+            <label>Material:</label>
+            <select name="material_id" required>
+                {% for mat in materiais %}
+                    <option value="{{ mat.id }}">{{ mat.codigo }} - {{ mat.descricao }}</option>
+                {% endfor %}
+            </select>
+            <label>Quantidade:</label>
+            <input type="number" name="quantidade" step="0.01" required>
+            <label>Unidade:</label>
+            <input type="text" name="unidade" required>
+            <label>Nota Fiscal:</label>
+            <input type="text" name="nota_fiscal">
+            <label>Fornecedor:</label>
+            <input type="text" name="fornecedor">
+            <label>Observação:</label>
+            <input type="text" name="observacao">
+            <button type="submit" class="btn">Registrar Entrada</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="main-flex">
+    <aside class="sidebar-mov">
+        <a href="{{ url_for('entrada_nf') }}">Entrada por Nota Fiscal</a>
+        <a href="{{ url_for('ajuste_material') }}" class="active">Movimentação Interna</a>
+        <a href="{{ url_for('envio_material') }}">Envio/Consumo</a>
+        <a href="{{ url_for('consulta_movimentacoes') }}">Consulta de Movimentações</a>
+    </aside>
+    <section class="content-mov">
+        <h2>Movimentação Interna (Ajustes/Inventário)</h2>
+        <form method="POST" action="{{ url_for('ajuste_material') }}">
+            <label>Material:</label>
+            <select name="material_id" required>
+                {% for mat in materiais %}
+                    <option value="{{ mat.id }}">{{ mat.codigo }} - {{ mat.descricao }}</option>
+                {% endfor %}
+            </select>
+            <label>Novo Saldo:</label>
+            <input type="number" name="novo_saldo" step="0.01" required>
+            <label>Motivo do Ajuste:</label>
+            <input type="text" name="motivo" required>
+            <label>Observação:</label>
+            <input type="text" name="observacao">
+            <button type="submit" class="btn" style="background:#fdba10;">Registrar Ajuste</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

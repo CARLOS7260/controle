@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-3"><i class="bi bi-diagram-3"></i> Estrutura Explodida</h2>
+
+{% macro estrutura_accordion(estrutura, prefix='') %}
+  {% if not estrutura %}
+    <div class="alert alert-info my-2">Nenhuma estrutura disponível para este item.</div>
+  {% else %}
+    <div class="accordion accordion-flush mb-2" id="accordion_{{ prefix }}_{{ estrutura.item.id }}">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="heading_{{ prefix }}_{{ estrutura.item.id }}">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#collapse_{{ prefix }}_{{ estrutura.item.id }}" aria-expanded="false"
+            aria-controls="collapse_{{ prefix }}_{{ estrutura.item.id }}">
+            <b>{{ estrutura.item.codigo }}</b> - {{ estrutura.item.descricao }}
+            {% if estrutura.quantidade %}
+              <small><span class="ms-2 badge bg-primary">{{ estrutura.quantidade }}</span></small>
+            {% endif %}
+          </button>
+        </h2>
+        <div id="collapse_{{ prefix }}_{{ estrutura.item.id }}" class="accordion-collapse collapse"
+          aria-labelledby="heading_{{ prefix }}_{{ estrutura.item.id }}" data-bs-parent="#accordion_{{ prefix }}_{{ estrutura.item.id }}">
+          <div class="accordion-body">
+            {% if estrutura.materiais and estrutura.materiais|length > 0 %}
+              <b>Matérias-Primas:</b>
+              <ul>
+                {% for m in estrutura.materiais %}
+                  <li>
+                    {{ m.codigo }} - {{ m.descricao }} ({{ m.quantidade }} {{ m.unidade }})
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if estrutura.componentes and estrutura.componentes|length > 0 %}
+              <b>Componentes:</b>
+              <ul class="list-unstyled ms-3">
+                {% for comp in estrutura.componentes %}
+                  <li>
+                    {% if comp.subestrutura %}
+                      {{ estrutura_accordion(comp.subestrutura, prefix ~ '_' ~ estrutura.item.id) }}
+                    {% else %}
+                      <span class="text-muted">Sem subestrutura</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if (not estrutura.componentes or estrutura.componentes|length == 0) and
+                  (not estrutura.materiais or estrutura.materiais|length == 0) %}
+              <span class="text-muted">Sem subcomponentes nem matérias-primas</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{{ estrutura_accordion(estrutura) }}
+
+{% endblock %}

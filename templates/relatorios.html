@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-3">
+    <!-- Cabeçalho compacto -->
+    <div class="relatorio-header d-flex align-items-center py-2 px-3 mb-3"
+        style="background:#fff;border-radius:8px;border:1px solid #ececf7;">
+        <img src="{{ url_for('static', filename='Logo-Perfilline.png') }}" alt="Perfilline Logo"
+            style="height:50px;max-width:80px;margin-right:15px;">
+        <div class="empresa-info" style="font-size:0.9rem;color:#23285d;font-weight:500;">
+            PERFILLINE COMPONENTES METÁLICOS LTDA<br>
+            <small>RUA PADRE AMBRÓSIO PIERATELLI, 146 | Caxias do Sul/RS - 95098-380</small>
+        </div>
+    </div>
+
+    <!-- Botões de ação compactos -->
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div class="d-flex gap-2">
+            <button onclick="printDiv('div-itens-pedidos')"
+                class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1">
+                <i class="bi bi-printer"></i> Saldos por Pedido
+            </button>
+            <button onclick="printDiv('div-itens-totais')"
+                class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1">
+                <i class="bi bi-printer"></i> Saldos Totais
+            </button>
+            <button onclick="printBoth()" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1">
+                <i class="bi bi-printer"></i> Ambas
+            </button>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('exportar_excel', **request.args) }}"
+                class="btn btn-success btn-sm d-flex align-items-center gap-1">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+            </a>
+            <a href="{{ url_for('exportar_pdf', **request.args) }}"
+                class="btn btn-danger btn-sm d-flex align-items-center gap-1">
+                <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros compactos -->
+    <form method="get" class="card card-filtro mb-3 px-3 py-2 border-0 shadow-sm" style="background:#fff;">
+        <div class="d-flex flex-wrap align-items-end gap-2" style="margin-bottom:0;">
+            <div class="input-group input-group-sm" style="max-width: 150px;">
+                <span class="input-group-text small">De</span>
+                <input type="date" name="data_inicio" value="{{ request.args.get('data_inicio','') }}"
+                    class="form-control form-control-sm">
+            </div>
+            <div class="input-group input-group-sm" style="max-width: 150px;">
+                <span class="input-group-text small">Até</span>
+                <input type="date" name="data_fim" value="{{ request.args.get('data_fim','') }}"
+                    class="form-control form-control-sm">
+            </div>
+            <select name="tipo_servico_id" class="form-select form-select-sm" style="max-width: 180px;">
+                <option value="">Tipo de Serviço</option>
+                {% for s in servicos %}
+                <option value="{{ s.id }}" {% if request.args.get('tipo_servico_id', type=int)==s.id %}selected{% endif
+                    %}>{{ s.nome }}</option>
+                {% endfor %}
+            </select>
+            <select name="empresa_id" class="form-select form-select-sm" style="max-width: 180px;">
+                <option value="">Empresa</option>
+                {% for e in empresas %}
+                <option value="{{ e.id }}" {% if request.args.get('empresa_id', type=int)==e.id %}selected{% endif %}>{{
+                    e.nome }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-warning btn-sm d-flex align-items-center gap-1"
+                style="font-weight:600;">
+                <i class="bi bi-search"></i> Filtrar
+            </button>
+        </div>
+    </form>
+
+    <!-- Tabela Saldos por Item e Pedido - Otimizada -->
+    <div id="div-itens-pedidos" class="card shadow-sm mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between"
+            style="background: var(--perfilline-blue); color: #fff;">
+            <h6 class="mb-0">
+                <i class="bi bi-boxes"></i> Saldos por Item e Pedido
+            </h6>
+            <span class="badge bg-light text-dark">{{ saldos|length }} registros</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 60vh; overflow-y: auto;">
+                <table class="table table-sm table-hover table-striped mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th class="small">Código</th>
+                            <th class="small">Descrição</th>
+                            <th class="small">Pedido</th>
+                            <th class="small text-center">Enviado</th>
+                            <th class="small text-center">Retornado</th>
+                            <th class="small text-center">Saldo Terceiros</th>
+                            <th class="small text-center">Saldo Casa</th>
+                            <th class="small text-center">Peso (kg)</th>
+                            <th class="small">Data Envio</th>
+                            <th class="small">Último Retorno</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for saldo in saldos %}
+                        <tr>
+                            <td class="small fw-semibold">{{ saldo.codigo_item }}</td>
+                            <td class="small">{{ saldo.descricao }}</td>
+                            <td class="small fw-semibold">{{ saldo.pedido_numero }}</td>
+                            <td class="small text-center">
+                                <span class="badge bg-primary">{{ saldo.total_enviado }}</span>
+                            </td>
+                            <td class="small text-center">
+                                <span class="badge bg-success">{{ saldo.total_retornado }}</span>
+                            </td>
+                            <td class="small text-center">
+                                <span class="badge bg-warning">{{ saldo.saldo_terceiros }}</span>
+                            </td>
+                            <td class="small text-center">
+                                <span class="badge bg-info">{{ saldo.saldo_casa }}</span>
+                            </td>
+                            <td class="small text-center">{{ "%.2f"|format(saldo.peso_total_enviado or 0) }}</td>
+                            <td class="small">
+                                {% if saldo.data_envio %}
+                                {{ saldo.data_envio.strftime('%d/%m/%Y %H:%M') }}
+                                {% else %}-{% endif %}
+                            </td>
+                            <td class="small">
+                                {% if saldo.data_ultimo_retorno %}
+                                {{ saldo.data_ultimo_retorno.strftime('%d/%m/%Y %H:%M') }}
+                                {% else %}-{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Nenhum registro encontrado para o filtro.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela Saldos Totais por Item - Otimizada -->
+    <div id="div-itens-totais" class="card shadow-sm">
+        <div class="card-header d-flex align-items-center justify-content-between"
+            style="background: var(--perfilline-orange); color: #fff;">
+            <h6 class="mb-0">
+                <i class="bi bi-stack"></i> Saldos Totais por Item
+            </h6>
+            <span class="badge bg-light text-dark">{{ saldos_totais|length }} registros</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 60vh; overflow-y: auto;">
+                <table class="table table-sm table-hover table-striped mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th class="small">Código</th>
+                            <th class="small">Descrição</th>
+                            <th class="small text-center">Total Enviado</th>
+                            <th class="small text-center">Total Retornado</th>
+                            <th class="small text-center">Saldo Terceiros</th>
+                            <th class="small text-center">Saldo Casa</th>
+                            <th class="small text-center">Peso Total (kg)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for saldo in saldos_totais %}
+                        <tr>
+                            <td class="small fw-semibold">{{ saldo.codigo_item }}</td>
+                            <td class="small">{{ saldo.descricao }}</td>
+                            <td class="small text-center">
+                                <span class="badge bg-primary">{{ saldo.total_enviado }}</span>
+                            </td>
+                            <td class="small text-center">
+                                <span class="badge bg-success">{{ saldo.total_retornado }}</span>
+                            </td>
+                            <td class="small text-center">
+                                <span class="badge bg-warning">{{ saldo.saldo_terceiros }}</span>
+                            </td>
+                            <td class="small text-center">
+                                <span class="badge bg-info">{{ saldo.saldo_casa }}</span>
+                            </td>
+                            <td class="small text-center">{{ "%.2f"|format(saldo.peso_total_enviado or 0) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Nenhum registro encontrado para o filtro.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .relatorio-header {
+        border-bottom: 2px solid #F7931E;
+        margin-bottom: 16px;
+        background: #fff;
+    }
+
+    .empresa-info {
+        line-height: 1.2;
+    }
+
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #f8f9fa;
+    }
+
+    .table-sm td,
+    .table-sm th {
+        padding: 0.5rem 0.25rem;
+        vertical-align: middle;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+    }
+
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .form-control-sm,
+    .form-select-sm {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .input-group-text.small {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    @media print {
+        body {
+            background: #fff;
+        }
+
+        .noprint,
+        .noprint * {
+            display: none !important;
+        }
+
+        .relatorio-header {
+            border-bottom: 2px solid #F7931E;
+            margin-bottom: 16px !important;
+        }
+
+        .container-fluid {
+            max-width: 100vw !important;
+        }
+
+        .card,
+        .card-filtro,
+        .table-responsive {
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        .table {
+            font-size: 1.07em;
+            width: 100% !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        .sticky-top {
+            position: static !important;
+        }
+    }
+
+    .card-filtro {
+        background: #f8f9fa !important;
+        border: 1px solid #dee2e6 !important;
+    }
+</style>
+
+<script>
+    function printDiv(divId) {
+        const printContents = document.getElementById(divId).innerHTML;
+        const originalContents = document.body.innerHTML;
+
+        document.body.innerHTML = `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #F7931E; padding-bottom: 10px;">
+                <img src="{{ url_for('static', filename='Logo-Perfilline.png') }}" style="height: 60px; margin-right: 20px;">
+                <div style="display: inline-block; text-align: left; vertical-align: top;">
+                    <h3 style="margin: 0; color: #23285d;">PERFILLINE COMPONENTES METÁLICOS LTDA</h3>
+                    <p style="margin: 5px 0; font-size: 14px; color: #666;">
+                        RUA PADRE AMBRÓSIO PIERATELLI, 146 | Caxias do Sul/RS - 95098-380<br>
+                        Fone: (54) 3213-8600 | www.perfilline.com.br
+                    </p>
+                </div>
+            </div>
+            ${printContents}
+        </div>
+    `;
+
+        window.print();
+        document.body.innerHTML = originalContents;
+        location.reload();
+    }
+
+    function printBoth() {
+        const printContents = document.getElementById('div-itens-pedidos').innerHTML +
+            '<div style="page-break-after: always;"></div>' +
+            document.getElementById('div-itens-totais').innerHTML;
+        const originalContents = document.body.innerHTML;
+
+        document.body.innerHTML = `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #F7931E; padding-bottom: 10px;">
+                <img src="{{ url_for('static', filename='Logo-Perfilline.png') }}" style="height: 60px; margin-right: 20px;">
+                <div style="display: inline-block; text-align: left; vertical-align: top;">
+                    <h3 style="margin: 0; color: #23285d;">PERFILLINE COMPONENTES METÁLICOS LTDA</h3>
+                    <p style="margin: 5px 0; font-size: 14px; color: #666;">
+                        RUA PADRE AMBRÓSIO PIERATELLI, 146 | Caxias do Sul/RS - 95098-380<br>
+                        Fone: (54) 3213-8600 | www.perfilline.com.br
+                    </p>
+                </div>
+            </div>
+            ${printContents}
+        </div>
+    `;
+
+        window.print();
+        document.body.innerHTML = originalContents;
+        location.reload();
+    }
+</script>
+{% endblock %}

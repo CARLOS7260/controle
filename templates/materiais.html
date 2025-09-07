@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Cabeçalho com formulário compacto -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3"
+            style="background:var(--perfilline-orange); color:#fff;">
+            <div class="fw-semibold fs-5 d-flex align-items-center gap-2">
+                <i class="bi bi-layers"></i>
+                Cadastro de Materiais
+                <span class="badge bg-light text-dark ms-2">{{ materiais|length }}</span>
+            </div>
+
+            <!-- Formulário compacto -->
+            <form method="POST" class="d-flex flex-wrap gap-2 align-items-end mb-0" style="min-width:300px;">
+                <div class="position-relative" style="width: 120px;">
+                    <input type="text" name="codigo" id="codigoMaterial" autocomplete="off" placeholder="Código"
+                        class="form-control form-control-sm" required>
+                    <div id="sugestoesCodigo" class="list-group position-absolute w-100" style="z-index:99;"></div>
+                </div>
+                <div class="position-relative" style="width: 200px;">
+                    <input type="text" name="descricao" id="descricaoMaterial" autocomplete="off"
+                        placeholder="Descrição" class="form-control form-control-sm" required>
+                    <div id="sugestoesDescricao" class="list-group position-absolute w-100" style="z-index:99;"></div>
+                </div>
+                <input type="number" step="0.01" name="quantidade" placeholder="Qtd."
+                    class="form-control form-control-sm" required style="width:80px;">
+                <select name="unidade" class="form-select form-select-sm" required style="width:70px;">
+                    <option value="KG">KG</option>
+                    <option value="UN">UN</option>
+                </select>
+                <button type="submit" class="btn btn-light btn-sm d-flex align-items-center">
+                    <i class="bi bi-check-lg me-1"></i>Salvar
+                </button>
+            </form>
+        </div>
+
+        <!-- Filtro de busca -->
+        <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" id="buscaMaterial"
+                        placeholder="Buscar por código ou descrição...">
+                    <button class="btn btn-outline-secondary" type="button" id="limparBusca">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm" onclick="exportarMateriais()">
+                        <i class="bi bi-download"></i> Exportar
+                    </button>
+                    <a href="{{ url_for('importar_materiais') }}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-upload"></i> Importar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Materiais - Tabela otimizada -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+                <table class="table table-sm table-hover table-striped mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th class="small fw-semibold">Código</th>
+                            <th class="small fw-semibold">Descrição</th>
+                            <th class="small fw-semibold text-center">Qtd. Cadastrada</th>
+                            <th class="small fw-semibold text-center">Unidade</th>
+                            <th class="small fw-semibold text-center">Em Estoque</th>
+                            <th class="small fw-semibold text-center">Em Terceiros</th>
+                            <th class="small fw-semibold text-center">Retalhos</th>
+                            <th class="small fw-semibold text-center" style="width: 100px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for material in materiais %}
+                        <tr class="material-row" data-codigo="{{ material.codigo|lower }}"
+                            data-descricao="{{ material.descricao|lower }}">
+                            <td class="fw-semibold">{{ material.codigo }}</td>
+                            <td>{{ material.descricao }}</td>
+                            <td class="text-center">{{ material.quantidade }}</td>
+                            <td class="text-center">{{ material.unidade }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-success">{{ material.em_estoque|round(2) }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-warning">{{ material.em_terceiros|round(2) }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-info">{{ material.retalhos|round(2) }}</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ url_for('editar_material', id=material.id) }}"
+                                        class="btn btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger" title="Excluir"
+                                        onclick="confirmarExclusao({{ material.id }}, '{{ material.codigo }}', '{{ material.descricao }}')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Nenhum material cadastrado.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="modal fade" id="modalExclusao" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h6 class="modal-title">Confirmar Exclusão</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Tem certeza que deseja excluir o material <strong id="materialCodigo"></strong> -
+                    <strong id="materialDescricao"></strong>?</p>
+                <small class="text-muted">Esta ação não pode ser desfeita.</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formExclusao" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash"></i> Excluir
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #f8f9fa;
+    }
+
+    .card-header input,
+    .card-header select {
+        font-size: 0.9rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .card-header form {
+        gap: 0.5rem;
+    }
+
+    #buscaMaterial {
+        border: 1px solid #F7931E;
+        font-size: 0.9rem;
+    }
+
+    .table-sm td,
+    .table-sm th {
+        padding: 0.5rem 0.25rem;
+        vertical-align: middle;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+    }
+
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    @media (max-width: 992px) {
+        .card-header {
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch !important;
+        }
+
+        .card-header form {
+            width: 100%;
+        }
+
+        #buscaMaterial {
+            width: 100%;
+            margin-top: 8px;
+        }
+    }
+
+    .list-group-item {
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Busca instantânea local na tabela
+        const buscaInput = document.getElementById('buscaMaterial');
+        const limparBusca = document.getElementById('limparBusca');
+        const linhas = document.querySelectorAll('.material-row');
+
+        if (buscaInput && limparBusca) {
+            buscaInput.addEventListener('input', function () {
+                const valor = this.value.toLowerCase();
+                let encontrados = 0;
+
+                linhas.forEach(function (tr) {
+                    const codigo = tr.dataset.codigo;
+                    const descricao = tr.dataset.descricao;
+                    const visible = codigo.includes(valor) || descricao.includes(valor);
+                    tr.style.display = visible ? '' : 'none';
+                    if (visible) encontrados++;
+                });
+
+                // Mostrar mensagem se nenhum resultado encontrado
+                const mensagem = document.querySelector('.text-muted');
+                if (mensagem && mensagem.textContent.includes('Nenhum material')) {
+                    if (encontrados === 0 && valor !== '') {
+                        mensagem.innerHTML = '<i class="bi bi-search fs-1 d-block mb-2"></i>Nenhum material encontrado para "' + valor + '".';
+                    } else {
+                        mensagem.innerHTML = '<i class="bi bi-inbox fs-1 d-block mb-2"></i>Nenhum material cadastrado.';
+                    }
+                }
+            });
+
+            limparBusca.addEventListener('click', function () {
+                buscaInput.value = '';
+                linhas.forEach(tr => tr.style.display = '');
+                const mensagem = document.querySelector('.text-muted');
+                if (mensagem) {
+                    mensagem.innerHTML = '<i class="bi bi-inbox fs-1 d-block mb-2"></i>Nenhum material cadastrado.';
+                }
+            });
+        }
+
+        // Autocomplete para código e descrição
+        function criarAutocomplete(inputId, sugestoesId, campoSecundario = null) {
+            const input = document.getElementById(inputId);
+            const sugestoes = document.getElementById(sugestoesId);
+
+            input.addEventListener('input', function () {
+                let valor = this.value;
+                if (valor.length < 2) {
+                    sugestoes.innerHTML = '';
+                    return;
+                }
+                fetch(`/autocomplete_material?campo=${inputId.replace('Material', '')}&valor=${encodeURIComponent(valor)}`)
+                    .then(resp => resp.json())
+                    .then(dados => {
+                        sugestoes.innerHTML = '';
+                        dados.forEach(item => {
+                            let el = document.createElement('button');
+                            el.type = "button";
+                            el.className = "list-group-item list-group-item-action";
+                            el.textContent = `${item.codigo} - ${item.descricao}`;
+                            el.onclick = () => {
+                                input.value = item[inputId.replace('Material', '')];
+                                if (campoSecundario) {
+                                    document.getElementById(campoSecundario).value = inputId === 'codigoMaterial' ? item.descricao : item.codigo;
+                                }
+                                sugestoes.innerHTML = '';
+                            };
+                            sugestoes.appendChild(el);
+                        });
+                    });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!input.contains(e.target) && !sugestoes.contains(e.target)) {
+                    sugestoes.innerHTML = '';
+                }
+            });
+        }
+
+        criarAutocomplete('codigoMaterial', 'sugestoesCodigo', 'descricaoMaterial');
+        criarAutocomplete('descricaoMaterial', 'sugestoesDescricao', 'codigoMaterial');
+    });
+
+    // Função para confirmar exclusão
+    function confirmarExclusao(materialId, codigo, descricao) {
+        document.getElementById('materialCodigo').textContent = codigo;
+        document.getElementById('materialDescricao').textContent = descricao;
+        document.getElementById('formExclusao').action = `/materiais/excluir/${materialId}`;
+
+        const modal = new bootstrap.Modal(document.getElementById('modalExclusao'));
+        modal.show();
+    }
+
+    // Função para exportar materiais
+    function exportarMateriais() {
+        // Implementar exportação se necessário
+        alert('Funcionalidade de exportação será implementada em breve.');
+    }
+</script>
+{% endblock %}

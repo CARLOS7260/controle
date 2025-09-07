@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h4>Montar Produto Final</h4>
+    {% if mensagem %}
+    <div class="alert alert-{{ mensagem[1] }}">{{ mensagem[0] }}</div>
+    {% endif %}
+    <form method="POST">
+        <div class="row mb-3">
+            <div class="col-md-5">
+                <label for="produto_id" class="form-label">Produto Final</label>
+                <select name="produto_id" class="form-select" required>
+                    <option value="">Selecione...</option>
+                    {% for p in produtos %}
+                        <option value="{{ p.id }}">{{ p.codigo }} – {{ p.descricao }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="quantidade" class="form-label">Quantidade</label>
+                <input type="number" name="quantidade" min="1" class="form-control" required>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Montar</button>
+    </form>
+</div>
+{% endblock %}

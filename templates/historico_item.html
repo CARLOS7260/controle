@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center" style="gap:8px;">
+            <span class="fw-semibold d-flex align-items-center" style="gap:7px;">
+                <i class="bi bi-clock-history fs-5"></i>
+                Histórico do Item: <span class="text-primary ms-1">{{ item.codigo }}</span> - {{ item.descricao }}
+            </span>
+            <a href="{{ url_for('cadastro_itens') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+        </div>
+        <div class="card-body">
+            {% if envios %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Data Envio</th>
+                                <th>Projeto</th>
+                                <th>Pedido</th>
+                                <th>Serviço</th>
+                                <th>Empresa</th>
+                                <th>Qtd Enviada</th>
+                                <th>Retornos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for envio in envios %}
+                            <tr>
+                                <td>{{ envio.data_envio.strftime("%d/%m/%Y") }}</td>
+                                <td>{{ envio.projeto.nome }}</td>
+                                <td>{{ envio.pedido_numero }}</td>
+                                <td>{{ envio.tipo_servico.nome }}</td>
+                                <td>{{ envio.empresa.nome }}</td>
+                                <td>{{ envio.quantidade }}</td>
+                                <td>
+                                    {% if retornos_por_envio[envio.id] %}
+                                        <ul class="mb-0 ps-3">
+                                            {% for retorno in retornos_por_envio[envio.id] %}
+                                            <li>
+                                                <b>Data:</b> {{ retorno.data_retorno.strftime("%d/%m/%Y") }},
+                                                <b>Qtd:</b> {{ retorno.quantidade }},
+                                                <b>NF:</b> {{ retorno.nota_fiscal }}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <span class="text-muted">Nenhum retorno</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-warning mb-0">Nenhum envio registrado para este item.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

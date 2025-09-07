@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Envio -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-send fs-5"></i>
+                <span class="fw-semibold">Registrar Envio</span>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="form-envio" autocomplete="off">
+                    <div class="mb-3">
+                        <label for="tipo_envio" class="form-label">Tipo de Envio</label>
+                        <select class="form-select" id="tipo_envio" name="tipo_envio" required>
+                            <option value="">Selecione...</option>
+                            <option value="ITEM">Item</option>
+                            <option value="MATERIA_PRIMA">Matéria-prima</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="data_envio" class="form-label">Data e Hora de Envio</label>
+                        <input type="datetime-local" class="form-control" id="data_envio" name="data_envio" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="projeto_id" class="form-label">Projeto</label>
+                        <select class="form-select" id="projeto_id" name="projeto_id" required>
+                            <option value="">Selecione um projeto</option>
+                            {% for projeto in projetos %}
+                                <option value="{{ projeto.id }}">{{ projeto.codigo }} - {{ projeto.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pedido_numero" class="form-label">Número do Pedido</label>
+                        <input type="text" class="form-control" id="pedido_numero" name="pedido_numero" required>
+                    </div>
+
+                    <!-- ITENS MULTIPLOS -->
+                    <div class="mb-3" id="multiplos_itens" style="display:none;">
+                        <label class="form-label mb-1">Itens <span class="text-muted">(adicione um ou mais)</span></label>
+                        <div id="itens_container"></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="adicionarItem()">
+                            <i class="bi bi-plus"></i> Adicionar Item
+                        </button>
+                    </div>
+
+                    <!-- MATERIA-PRIMA MULTIPLA -->
+                    <div class="mb-3" id="multiplas_materias" style="display:none;">
+                        <label class="form-label mb-1">Matérias-primas <span class="text-muted">(adicione uma ou mais)</span></label>
+                        <div id="materiais_container"></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="adicionarMaterial()">
+                            <i class="bi bi-plus"></i> Adicionar Matéria-prima
+                        </button>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tipo_servico_id" class="form-label">Tipo de Serviço</label>
+                        <select class="form-select" id="tipo_servico_id" name="tipo_servico_id" required>
+                            <option value="">Selecione um tipo de serviço</option>
+                            {% for servico in servicos %}
+                                <option value="{{ servico.id }}">{{ servico.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="empresa_id" class="form-label">Empresa</label>
+                        <select class="form-select" id="empresa_id" name="empresa_id" required>
+                            <option value="">Selecione uma empresa</option>
+                            {% for empresa in empresas %}
+                                <option value="{{ empresa.id }}">{{ empresa.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Registrar Envio
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Lista de Envios -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-send-check fs-5"></i>
+                <span class="fw-semibold">Envios Registrados</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Pedido</th>
+                                <th>Tipo</th>
+                                <th>Item / Material</th>
+                                <th>Qtd</th>
+                                <th>Peso Total</th>
+                                <th>Serviço</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for envio in envios %}
+                            <tr>
+                                <td>
+                                    {{ envio.data_envio.strftime('%d/%m/%Y %H:%M') if envio.data_envio else '-' }}
+                                </td>
+                                <td>{{ envio.pedido_numero }}</td>
+                                <td>{{ envio.tipo_envio }}</td>
+                                <td>
+                                    {% if envio.tipo_envio == "ITEM" %}
+                                        {{ envio.item.codigo }} - {{ envio.item.descricao }}
+                                    {% else %}
+                                        {{ envio.material.codigo }} - {{ envio.material.descricao }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ envio.quantidade }}</td>
+                                <td>
+                                    {% if envio.peso_total is not none %}
+                                        {{ ('%.3f' % envio.peso_total).replace('.', ',') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ envio.tipo_servico.nome }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">Nenhum envio registrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const itensLista = {{ itens|default([])|tojson|safe }};
+const materiaisLista = {{ materiais|default([])|tojson|safe }};
+
+// Mostra/oculta blocos
+function atualizarCamposVisiveis() {
+    const tipo = document.getElementById('tipo_envio').value;
+    const divItens = document.getElementById('multiplos_itens');
+    const divMateriais = document.getElementById('multiplas_materias');
+    divItens.style.display = 'none';
+    divMateriais.style.display = 'none';
+
+    if (tipo === "ITEM") {
+        divItens.style.display = 'block';
+        if (document.getElementById('itens_container').children.length === 0) {
+            adicionarItem();
+        }
+    } else if (tipo === "MATERIA_PRIMA") {
+        divMateriais.style.display = 'block';
+        if (document.getElementById('materiais_container').children.length === 0) {
+            adicionarMaterial();
+        }
+    }
+}
+
+// Adiciona linha de item com cálculo de peso
+function adicionarItem() {
+    const container = document.getElementById('itens_container');
+    const idx = container.children.length;
+    const linha = document.createElement('div');
+    linha.className = "row align-items-end mb-2";
+    linha.innerHTML = `
+        <div class="col-5">
+            <select class="form-select" name="item_id[]" onchange="calcularPesoTotalItem(this, ${idx})" required>
+                <option value="">Selecione item</option>
+                ${itensLista.map(item => `
+                    <option value="${item.id}" data-peso="${item.peso}">${item.codigo} - ${item.descricao}</option>
+                `).join('')}
+            </select>
+        </div>
+        <div class="col-3">
+            <input type="number" min="0.001" step="0.001" class="form-control" 
+                   name="quantidade_item[]" placeholder="Qtd" oninput="calcularPesoTotalItem(this, ${idx})" required>
+        </div>
+        <div class="col-3">
+            <input type="text" class="form-control" name="peso_total_item[]" id="peso_total_item_${idx}" placeholder="Peso Total" readonly>
+        </div>
+        <div class="col-1 text-end">
+            <button type="button" class="btn btn-sm btn-danger" title="Remover"
+                onclick="this.closest('.row').remove()">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `;
+    container.appendChild(linha);
+}
+
+// Adiciona linha de matéria-prima
+function adicionarMaterial() {
+    const container = document.getElementById('materiais_container');
+    const linha = document.createElement('div');
+    linha.className = "row align-items-end mb-2";
+    linha.innerHTML = `
+        <div class="col-7">
+            <select class="form-select" name="material_id[]" required>
+                <option value="">Selecione material</option>
+                ${materiaisLista.map(mat => `
+                    <option value="${mat.id}">${mat.codigo} - ${mat.descricao}</option>
+                `).join('')}
+            </select>
+        </div>
+        <div class="col-4">
+            <input type="number" min="0.001" step="0.001" class="form-control" 
+                   name="quantidade_material[]" placeholder="Qtd" required>
+        </div>
+        <div class="col-1 text-end">
+            <button type="button" class="btn btn-sm btn-danger" title="Remover"
+                onclick="this.closest('.row').remove()">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `;
+    container.appendChild(linha);
+}
+
+// Cálculo do peso automático por linha de item
+function calcularPesoTotalItem(elem, idx) {
+    const row = elem.closest('.row');
+    const select = row.querySelector('select[name="item_id[]"]');
+    const quantidade = row.querySelector('input[name="quantidade_item[]"]');
+    const peso = parseFloat(select.options[select.selectedIndex]?.getAttribute('data-peso') || 0);
+    const qtd = parseFloat(quantidade.value.replace(",", "."));
+    const output = row.querySelector(`#peso_total_item_${idx}`);
+    if (!isNaN(qtd) && !isNaN(peso)) {
+        output.value = (qtd * peso).toFixed(3).replace('.', ',');
+    } else {
+        output.value = "";
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Preencher data/hora atual
+    const dataField = document.getElementById('data_envio');
+    if (dataField && !dataField.value) {
+        const now = new Date();
+        const tzOffset = now.getTimezoneOffset() * 60000;
+        dataField.value = new Date(now - tzOffset).toISOString().slice(0, 16);
+    }
+    // Troca campos ao selecionar tipo de envio
+    document.getElementById('tipo_envio').addEventListener('change', atualizarCamposVisiveis);
+    atualizarCamposVisiveis();
+});
+</script>
+{% endblock %}

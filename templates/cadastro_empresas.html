@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário Empresa Terceira -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center" style="gap:8px;">
+                <i class="bi bi-building fs-5 me-1"></i>
+                <span class="fw-semibold">
+                    {% if empresa_editar %}Editar{% else %}Cadastrar{% endif %} Empresa Terceira
+                </span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% if empresa_editar %}
+                        <input type="hidden" name="id" value="{{ empresa_editar.id }}">
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome da Empresa</label>
+                        <input type="text" class="form-control" id="nome" name="nome"
+                               value="{% if empresa_editar %}{{ empresa_editar.nome }}{% endif %}" required
+                               placeholder="Digite o nome da empresa">
+                    </div>
+                    <div class="mb-3">
+                        <label for="tipo_servico_id" class="form-label">Tipo de Serviço</label>
+                        <select class="form-select" id="tipo_servico_id" name="tipo_servico_id" required>
+                            <option value="">Selecione um tipo de serviço</option>
+                            {% for servico in servicos %}
+                                <option value="{{ servico.id }}"
+                                    {% if empresa_editar and empresa_editar.tipo_servico_id == servico.id %}selected{% endif %}>
+                                    {{ servico.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            {% if empresa_editar %}Atualizar{% else %}Salvar{% endif %}
+                        </button>
+                        {% if empresa_editar %}
+                            <a href="{{ url_for('cadastro_empresas') }}" class="btn btn-secondary">Cancelar</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Tabela de Empresas -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center" style="gap:8px;">
+                <i class="bi bi-building fs-5 me-1"></i>
+                <span class="fw-semibold">Empresas Cadastradas</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Tipo de Serviço</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for empresa in empresas %}
+                            <tr>
+                                <td>{{ empresa.nome }}</td>
+                                <td>{{ empresa.tipo_servico.nome }}</td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('editar_empresa', id=empresa.id) }}" class="btn btn-sm btn-warning rounded-pill px-3">
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if not empresas %}
+                        <div class="text-center text-muted py-3">
+                            <i class="bi bi-info-circle"></i> Nenhuma empresa cadastrada.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

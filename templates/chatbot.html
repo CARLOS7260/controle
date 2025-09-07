@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width: 600px;">
+  <h3>Chatbot Inteligente</h3>
+  <div id="chatbox" style="height:300px;overflow:auto;border:1px solid #ccc;padding:10px;margin-bottom:10px;background:#f9f9f9;"></div>
+  
+  <div class="input-group mb-2">
+    <input id="msg" type="text" class="form-control" placeholder="Digite sua pergunta...">
+    <button onclick="enviar()" class="btn btn-primary">Enviar</button>
+  </div>
+  <div class="input-group mb-2">
+    <button onclick="limparchat()" class="btn btn-primary">Limpar</button>
+  </div>
+</div>
+
+<script>
+const chatbox = document.getElementById('chatbox');
+const msgInput = document.getElementById('msg');
+
+// Enter envia mensagem
+msgInput.addEventListener('keydown', function(e){
+    if (e.key === "Enter") enviar();
+});
+
+function enviar() {
+    let msg = msgInput.value.trim();
+    if (!msg) return;
+    chatbox.innerHTML += `<div><b>Você:</b> ${msg}</div>`;
+    msgInput.value = '';
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    fetch('/chatbot', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: msg})
+    }).then(r => r.json()).then(data => {
+        chatbox.innerHTML += `<div><b>Bot:</b> ${data.resposta}</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }).catch(()=>{
+        chatbox.innerHTML += `<div style="color:red;"><b>Bot:</b> Erro ao responder.</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    });
+}
+function limparChat() {
+    document.getElementById('chatbox').innerHTML = '';
+}
+</script>
+{% endblock %}

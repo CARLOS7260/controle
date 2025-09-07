@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <i class="bi bi-table"></i> Consulta de Movimentações de Itens
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Código do Item</th>
+                        <th>Tipo</th>
+                        <th>Quantidade</th>
+                        <th>Observação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mov in movimentacoes %}
+                    <tr>
+                        <td>{{ mov.data.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ mov.codigo_item }}</td>
+                        <td>{{ mov.tipo_movimentacao }}</td>
+                        <td>{{ mov.quantidade }}</td>
+                        <td>{{ mov.observacao }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

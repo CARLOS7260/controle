@@ -1,0 +1,90 @@
+{# templates/estrutura_recursiva_macro.html #}
+{# Macro para renderizar estrutura de montagem em formato recursivo #}
+
+{% macro render_estrutura(componentes, materiais, peso_total_estrutura, pai_id) %}
+    {# Renderiza todos os componentes (subconjuntos), cada um como um accordion-item #}
+    {% if componentes and componentes|length > 0 %}
+        {% for comp in componentes %}
+            {% set this_id = 'comp' ~ comp.id ~ '_' ~ loop.index0 ~ '_' ~ pai_id %}
+            <div class="accordion-item mb-2">
+                <h2 class="accordion-header" id="heading_{{ this_id }}">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#collapse_{{ this_id }}"
+                        aria-expanded="false" aria-controls="collapse_{{ this_id }}">
+                        <b>{{ comp.codigo }}</b> - {{ comp.descricao }}
+                        <small>
+                            <span class="badge bg-primary ms-2">{{ comp.quantidade }} un</span>
+                            {% if comp.peso_total_estrutura is defined %}
+                                <span class="badge bg-info ms-2">{{ '%.2f'|format(comp.peso_total_estrutura) }} kg</span>
+                            {% endif %}
+                        </small>
+                    </button>
+                </h2>
+                <div id="collapse_{{ this_id }}" class="accordion-collapse collapse"
+                     aria-labelledby="heading_{{ this_id }}" data-bs-parent="#{{ pai_id }}">
+                    <div class="accordion-body">
+                        {# Materiais diretos desse componente #}
+                        {% if comp.materiais and comp.materiais|length > 0 %}
+                            <b>Matérias-primas:</b>
+                            <ul>
+                                {% for mat in comp.materiais %}
+                                    <li>
+                                        {{ mat.codigo }} - {{ mat.descricao }}
+                                        <small>
+                                            <span class="badge bg-secondary">{{ mat.quantidade }} {{ mat.unidade }}</span>
+                                            {% if mat.peso_total is defined %}
+                                                <span class="badge bg-success">{{ '%.2f'|format(mat.peso_total) }} kg</span>
+                                            {% endif %}
+                                        </small>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        {# Subcomponentes (recursivo) #}
+                        {% if comp.subcomponentes and comp.subcomponentes|length > 0 %}
+                            <div class="accordion ms-3" id="sub_{{ this_id }}">
+                                {{ render_estrutura(comp.subcomponentes, [], comp.peso_total_estrutura, 'sub_' ~ this_id) | safe }}
+                            </div>
+                        {% endif %}
+                        {% if (not comp.materiais or comp.materiais|length == 0) and (not comp.subcomponentes or comp.subcomponentes|length == 0) %}
+                            <span class="text-muted">Sem subcomponentes nem matérias-primas</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {# Materiais diretos do item principal, se não há componentes #}
+    {% if materiais and materiais|length > 0 and (not componentes or componentes|length == 0) %}
+        <div class="mt-3">
+            <b>Matérias-primas diretas deste item:</b>
+            <ul>
+                {% for mat in materiais %}
+                    <li>
+                        {{ mat.codigo }} - {{ mat.descricao }}
+                        <small>
+                            <span class="badge bg-secondary">{{ mat.quantidade }} {{ mat.unidade }}</span>
+                            {% if mat.peso_total is defined %}
+                                <span class="badge bg-success">{{ '%.2f'|format(mat.peso_total) }} kg</span>
+                            {% endif %}
+                        </small>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {# Nenhum componente nem material (estrutura vazia) #}
+    {% if (not componentes or componentes|length == 0) and (not materiais or materiais|length == 0) %}
+        <div class="alert alert-info my-3">Este item não possui subcomponentes nem matérias-primas.</div>
+    {% endif %}
+
+    {# Mostra o peso total da estrutura, se fornecido #}
+    {% if peso_total_estrutura is defined %}
+        <div class="mt-2">
+            <b>Peso total desta estrutura:</b>
+            <span class="badge bg-dark">{{ '%.2f'|format(peso_total_estrutura) }} kg</span>
+        </div>
+    {% endif %}
+{% endmacro %}

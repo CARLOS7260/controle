@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block page_title %}Dashboard - Painel Principal{% endblock %}
+{% block page_subtitle %}Sistema completo de controle de materiais, itens e movimentações{% endblock %}
+
+{% block breadcrumb %}
+<div class="odin-breadcrumb-item">
+    <span class="odin-breadcrumb-active">Dashboard</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header da página inicial -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="odin-card">
+                <div class="odin-card-body text-center py-5">
+                    <h1 class="display-4 mb-3" style="color: var(--odin-text-primary);">
+                        <i class="bi bi-speedometer2 me-3"></i>
+                        Bem-vindo ao Sistema PerfilLine
+                    </h1>
+                    <p class="lead" style="color: var(--odin-text-secondary);">
+                        Sistema completo de controle de materiais, itens e movimentações
+                    </p>
+                    <div class="mt-4">
+                        <span class="badge" style="background: var(--odin-primary); color: white;" class="me-2">Gestão
+                            de Materiais</span>
+                        <span class="badge" style="background: var(--odin-success); color: white;" class="me-2">Controle
+                            de Itens</span>
+                        <span class="badge" style="background: var(--odin-info); color: white;"
+                            class="me-2">Movimentações</span>
+                        <span class="badge" style="background: var(--odin-warning); color: white;"
+                            class="me-2">Relatórios</span>
+                        <span class="badge" style="background: var(--odin-secondary); color: white;">Inteligência
+                            Artificial</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards de Estatísticas -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="odin-stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="odin-stats-number">{{ projetos_total }}</div>
+                        <div class="odin-stats-label">Projetos Ativos</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="bi bi-folder" style="font-size: 2.5rem; color: var(--odin-accent);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="odin-stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="odin-stats-number">{{ itens_total }}</div>
+                        <div class="odin-stats-label">Itens Cadastrados</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="bi bi-box" style="font-size: 2.5rem; color: var(--odin-success);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="odin-stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="odin-stats-number">{{ envios_total }}</div>
+                        <div class="odin-stats-label">Envios Realizados</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="bi bi-send" style="font-size: 2.5rem; color: var(--odin-info);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="odin-stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="odin-stats-number">{{ retornos_total }}</div>
+                        <div class="odin-stats-label">Retornos Pendentes</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="bi bi-arrow-return-left" style="font-size: 2.5rem; color: var(--odin-warning);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="odin-card">
+                <div class="odin-card-header">
+                    <h6 class="m-0 font-weight-bold" style="color: var(--odin-text-primary); font-size: 16px;">
+                        <i class="bi bi-lightning me-2"></i>Ações Rápidas
+                    </h6>
+                </div>
+                <div class="odin-card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('cadastro_clientes') }}" class="btn btn-odin-primary w-100">
+                                <i class="bi bi-people me-2"></i>Novo Cliente
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('cadastro_projetos') }}" class="btn btn-odin-success w-100">
+                                <i class="bi bi-folder-plus me-2"></i>Novo Projeto
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('envios') }}" class="btn btn-odin-accent w-100">
+                                <i class="bi bi-send me-2"></i>Registrar Envio
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="{{ url_for('relatorios') }}" class="btn btn-odin-warning w-100">
+                                <i class="bi bi-file-earmark-text me-2"></i>Gerar Relatório
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informações do Sistema -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="odin-card">
+                <div class="odin-card-header">
+                    <h6 class="m-0 font-weight-bold" style="color: var(--odin-text-primary); font-size: 16px;">
+                        <i class="bi bi-info-circle me-2"></i>Informações do Sistema
+                    </h6>
+                </div>
+                <div class="odin-card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 style="color: var(--odin-accent); font-weight: 600; font-size: 14px;">
+                                Funcionalidades Principais</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Gestão completa de materiais
+                                </li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Controle de itens e produtos
+                                </li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Movimentações de entrada e saída
+                                </li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Relatórios detalhados</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Assistente virtual inteligente
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 style="color: var(--odin-accent); font-weight: 600; font-size: 14px;">Recursos
+                                Avançados</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-star text-warning me-2"></i>Estruturas de produtos</li>
+                                <li><i class="bi bi-star text-warning me-2"></i>Importação por Excel</li>
+                                <li><i class="bi bi-star text-warning me-2"></i>Backup automático</li>
+                                <li><i class="bi bi-star text-warning me-2"></i>Notificações inteligentes</li>
+                                <li><i class="bi bi-star text-warning me-2"></i>Interface responsiva</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="odin-card">
+                <div class="odin-card-header">
+                    <h6 class="m-0 font-weight-bold" style="color: var(--odin-text-primary); font-size: 16px;">
+                        <i class="bi bi-gear me-2"></i>Status do Sistema
+                    </h6>
+                </div>
+                <div class="odin-card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Banco de Dados</span>
+                            <span class="badge" style="background: var(--odin-success); color: white;">Online</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Sistema</span>
+                            <span class="badge" style="background: var(--odin-success); color: white;">Ativo</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Backup</span>
+                            <span class="badge" style="background: var(--odin-info); color: white;">Automático</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Versão</span>
+                            <span class="text-muted">2.0.0</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <a href="{{ url_for('chatbot_ui') }}" class="btn btn-odin-accent btn-sm">
+                            <i class="bi bi-robot me-1"></i>Assistente Virtual
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

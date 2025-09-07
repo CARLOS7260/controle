@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4" style="color: var(--perfilline-blue); font-weight: bold;">
+        <i class="bi bi-table"></i> Consulta de Movimentações de Materiais
+    </h2>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-5 col-lg-4">
+                    <label for="material" class="form-label">Filtrar por Material:</label>
+                    <select class="form-select" name="material" id="material" onchange="this.form.submit()">
+                        <option value="">Todos</option>
+                        {% for mat in materiais %}
+                            <option value="{{ mat.id }}" {% if request.args.get('material', type=int) == mat.id %}selected{% endif %}>
+                                {{ mat.codigo }} - {{ mat.descricao }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% if not entradas and not ajustes and not envios %}
+        <div class="alert alert-warning">
+            Nenhuma movimentação encontrada para este filtro.
+        </div>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Material</th>
+                    <th>Quantidade</th>
+                    <th>Unidade</th>
+                    <th>Nota/Documento</th>
+                    <th>Projeto/Setor</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entrada in entradas %}
+                <tr>
+                    <td>{{ entrada.data_entrada.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td><span class="badge bg-success">Entrada</span></td>
+                    <td>{{ entrada.material.descricao }}</td>
+                    <td>{{ entrada.quantidade }}</td>
+                    <td>{{ entrada.unidade }}</td>
+                    <td>{{ entrada.nota_fiscal }}</td>
+                    <td>-</td>
+                    <td>{{ entrada.observacao or '' }}</td>
+                </tr>
+                {% endfor %}
+                {% for ajuste in ajustes %}
+                <tr>
+                    <td>{{ ajuste.data if ajuste.data else '' }}</td>
+                    <td><span class="badge bg-warning text-dark">Ajuste</span></td>
+                    <td>{{ ajuste.material.descricao }}</td>
+                    <td>{{ ajuste.quantidade }}</td>
+                    <td>{{ ajuste.material.unidade }}</td>
+                    <td>{{ ajuste.documento or '-' }}</td>
+                    <td>-</td>
+                    <td>{{ ajuste.observacao or '' }}</td>
+                </tr>
+                {% endfor %}
+                {% for envio in envios %}
+                <tr>
+                    <td>{{ envio.data_envio.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td><span class="badge bg-danger">Envio</span></td>
+                    <td>{{ envio.material.descricao }}</td>
+                    <td>{{ envio.quantidade }}</td>
+                    <td>{{ envio.material.unidade }}</td>
+                    <td>{{ envio.pedido_numero or '-' }}</td>
+                    <td>
+                        {% if envio.projeto %}{{ envio.projeto.nome }}{% else %}-{% endif %}
+                    </td>
+                    <td>{{ envio.observacao or '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

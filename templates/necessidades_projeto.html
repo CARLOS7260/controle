@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h4>
+        Necessidades do Projeto: <b>{{ projeto.nome }}</b>
+    </h4>
+    <form method="POST">
+        <table class="table table-sm table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th class="align-middle">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span>Produto</span>
+                            <span>
+                                <button type="submit" class="btn btn-primary btn-sm fw-bold me-1">
+                                    <i class="bi bi-save"></i> Salvar Necessidades
+                                </button>
+                                <a href="{{ url_for('escolher_projeto_necessidade') }}" class="btn btn-primary btn-sm fw-bold">
+                                    <i class="bi bi-arrow-left"></i> Voltar
+                                </a>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="align-middle" style="min-width:180px;">Quantidade Necessária</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itens %}
+                <tr>
+                    <td>{{ item.codigo }} – {{ item.descricao }}</td>
+                    <td>
+                        <input type="number" step="1" min="0" name="quantidade_{{ item.id }}" class="form-control"
+                               value="{{ necessidades.get(item.id).quantidade_necessaria if necessidades.get(item.id) else '' }}">
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+
+<style>
+/* Garantir espaçamento dos botões e visual destaque */
+.table thead th .btn {
+    min-width: 128px;
+    margin-left: 5px;
+    letter-spacing: .2px;
+}
+.table thead th span .btn {
+    margin-bottom: 2px;
+}
+@media (max-width: 700px) {
+    .table thead th .d-flex {
+        flex-direction: column;
+        gap: 7px;
+        align-items: flex-start !important;
+    }
+    .table thead th span .btn {
+        width: 100%;
+        min-width: 0;
+    }
+}
+</style>
+{% endblock %}
